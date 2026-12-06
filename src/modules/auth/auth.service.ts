@@ -13,8 +13,9 @@ const signUpUserIntoDB = async (payload: ISignupPayload) => {
   ]);
 
   if (exists.rows.length > 0) {
-    throw new Error(
+    throw new AppError(
       "User email already registered. Please use a different email.",
+      409,
     );
   }
 

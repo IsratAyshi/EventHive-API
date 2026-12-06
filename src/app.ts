@@ -5,6 +5,7 @@ import express, {
 } from "express";
 import { authRoutes } from "./modules/auth/auth.routes";
 import { eventRoutes } from "./modules/event/event.routes";
+import globalErrorHandler from "./middleware/globalErrorHandler";
 
 const app: Application = express();
 
@@ -21,5 +22,7 @@ app.get("/", (req: Request, res: Response) => {
     author: "ASH",
   });
 });
+
+app.use(globalErrorHandler);
 
 export default app;

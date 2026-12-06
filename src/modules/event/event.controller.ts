@@ -6,23 +6,23 @@ import type { AuthUser } from "../../types";
 const createEvent = async (req: Request, res: Response) => {
   const user = req.user as AuthUser;
   // console.log(user);
-  try {
-    const result = await eventService.createEventIntoDB(user.id, req.body);
+  // try {
+  const result = await eventService.createEventIntoDB(user.id, req.body);
 
-    sendResponse(res, {
-      statusCode: 201,
-      success: true,
-      message: "Event created successfully",
-      data: result.rows[0],
-    });
-  } catch (error: any) {
-    sendResponse(res, {
-      statusCode: 500,
-      success: false,
-      message: error?.message,
-      error: error,
-    });
-  }
+  sendResponse(res, {
+    statusCode: 201,
+    success: true,
+    message: "Event created successfully",
+    data: result.rows[0],
+  });
+  // } catch (error: any) {
+  //   sendResponse(res, {
+  //     statusCode: 500,
+  //     success: false,
+  //     message: error?.message,
+  //     error: error,
+  //   });
+  // }
 };
 
 const getAllEvents = async (req: Request, res: Response) => {
@@ -33,57 +33,75 @@ const getAllEvents = async (req: Request, res: Response) => {
       ? queryParam.trim()
       : undefined;
 
-  try {
-    const result = await eventService.getAllEventsFromDB(search);
+  const result = await eventService.getAllEventsFromDB(search);
 
-    sendResponse(res, {
-      statusCode: 200,
-      success: true,
-      message: "Events retrieved successfully",
-      data: result.rows,
-    });
-  } catch (error: any) {
-    sendResponse(res, {
-      statusCode: 500,
-      success: false,
-      message: error?.message,
-      error: error,
-    });
-  }
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Events retrieved successfully",
+    data: result.rows,
+  });
 };
 
 const getSingleEvent = async (req: Request, res: Response) => {
   const eventId = req.params.id;
 
-  try {
-    const result = await eventService.getSingleEventFromDB(eventId as string);
+  const result = await eventService.getSingleEventFromDB(eventId as string);
 
-    if (result.rowCount === 0) {
-      return sendResponse(res, {
-        statusCode: 404,
-        success: false,
-        message: "Event not found",
-      });
-    }
-
-    sendResponse(res, {
-      statusCode: 200,
-      success: true,
-      message: "Event retrieved successfully",
-      data: result.rows[0],
-    });
-  } catch (error: any) {
-    sendResponse(res, {
-      statusCode: 500,
+  if (result.rowCount === 0) {
+    return sendResponse(res, {
+      statusCode: 404,
       success: false,
-      message: error?.message,
-      error: error,
+      message: "Event not found",
     });
   }
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Event retrieved successfully",
+    data: result.rows[0],
+  });
+};
+
+const updateEvent = async (req: Request, res: Response) => {
+  const user = req.user as AuthUser;
+  const eventId = req.params.id;
+
+  // try {
+  const result = await eventService.updateEventInDB(
+    eventId as string,
+    user,
+    req.body,
+  );
+
+  if (result.rowCount === 0) {
+    return sendResponse(res, {
+      statusCode: 404,
+      success: false,
+      message: "Event not found",
+    });
+  }
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Event updated successfully",
+    data: result.rows[0],
+  });
+  // } catch (error: any) {
+  //   sendResponse(res, {
+  //     statusCode: 500,
+  //     success: false,
+  //     message: error?.message,
+  //     error: error,
+  //   });
+  // }
 };
 
 export const eventController = {
   createEvent,
   getAllEvents,
   getSingleEvent,
+  updateEvent,
 };

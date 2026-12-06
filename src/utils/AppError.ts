@@ -5,7 +5,7 @@ interface ErrorDetail {
 
 export class AppError extends Error {
   public readonly statusCode: number;
-  public readonly errors: ErrorDetail[] | null;
+  public readonly errors: ErrorDetail[] | undefined;
 
   constructor(message: string, statusCode: number, errors?: ErrorDetail[]) {
     super(message);

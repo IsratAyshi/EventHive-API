@@ -25,6 +25,65 @@ const createEvent = async (req: Request, res: Response) => {
   }
 };
 
+const getAllEvents = async (req: Request, res: Response) => {
+  const queryParam: unknown = req.query.search; // unknown forces type safety, any doesnt
+
+  const search: string | undefined =
+    typeof queryParam === "string" && queryParam.trim() !== ""
+      ? queryParam.trim()
+      : undefined;
+
+  try {
+    const result = await eventService.getAllEventsFromDB(search);
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Events retrieved successfully",
+      data: result.rows,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: 500,
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
+const getSingleEvent = async (req: Request, res: Response) => {
+  const eventId = req.params.id;
+
+  try {
+    const result = await eventService.getSingleEventFromDB(eventId as string);
+
+    if (result.rowCount === 0) {
+      return sendResponse(res, {
+        statusCode: 404,
+        success: false,
+        message: "Event not found",
+      });
+    }
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event retrieved successfully",
+      data: result.rows[0],
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: 500,
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
 export const eventController = {
   createEvent,
+  getAllEvents,
+  getSingleEvent,
 };

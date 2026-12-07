@@ -29,7 +29,22 @@ const getUserBookings = async (req: Request, res: Response) => {
   });
 };
 
-const cancelBooking = async (req: Request, res: Response) => {};
+const cancelBooking = async (req: Request, res: Response) => {
+  const user = req.user as AuthUser;
+  const bookingId = req.params.id;
+
+  const result = await bookingService.cancelBookingFromDB(
+    user,
+    bookingId as string,
+  );
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Bookings cancelled successfully",
+    data: result.rows[0],
+  });
+};
 
 export const bookingController = {
   createBooking,

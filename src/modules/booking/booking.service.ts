@@ -84,7 +84,66 @@ const getUserBookingsFromDB = async (userId: number) => {
   return result;
 };
 
-const cancelBookingFromDB = async () => {};
+const cancelBookingFromDB = async (user: AuthUser, id: string) => {
+  const findBooking = await pool.query(
+    `
+    SELECT * FROM bookings WHERE id = $1 
+    `,
+    [id],
+  );
+
+  const booking = findBooking.rows[0];
+
+  if (!booking) {
+    throw new AppError("Booking not found", 404);
+  }
+
+  if (booking.attendee_id !== user.id) {
+    throw new AppError("This booking belongs to another user", 403);
+  }
+
+  if (booking.status === "cancelled") {
+    throw new AppError("Booking is already cancelled", 409);
+  }
+
+  const EventResult = await pool.query(
+    `
+    SELECT * FROM events WHERE id = $1 
+    `,
+    [booking.event_id],
+  );
+
+  const eventToCancel = EventResult.rows[0];
+
+  if (!eventToCancel) {
+    throw new AppError("Event not found", 404);
+  }
+
+  if (eventToCancel.date.getTime() <= Date.now()) {
+    throw new AppError("Event has already started", 400);
+  }
+
+  const result = await pool.query(
+    `
+    UPDATE bookings 
+    SET status = 'cancelled', updated_at = NOW()  
+    WHERE id = $1 
+    RETURNING * 
+    `,
+    [id],
+  );
+
+  await pool.query(
+    `
+    UPDATE events
+    SET available_seats = available_seats + $1, updated_at = NOW()
+    WHERE id = $2
+    `,
+    [booking.tickets_booked, eventToCancel.id],
+  );
+
+  return result;
+};
 
 export const bookingService = {
   createBookingIntoDB,

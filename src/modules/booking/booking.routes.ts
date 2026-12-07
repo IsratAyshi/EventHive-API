@@ -18,7 +18,7 @@ router.get(
 );
 
 router.patch(
-  "/:id",
+  "/:id/cancel",
   auth(USER_ROLE.organizer, USER_ROLE.attendee),
   bookingController.cancelBooking,
 );

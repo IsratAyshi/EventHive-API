@@ -155,9 +155,52 @@ const updateEventInDB = async (
   return result;
 };
 
+const deleteEventFromDB = async (id: string, user: AuthUser) => {
+  const findEvent = await pool.query(
+    `
+    SELECT * FROM events WHERE id = $1
+    `,
+    [id],
+  );
+
+  const event = findEvent.rows[0];
+  if (!event) {
+    throw new AppError("Event not found", 404);
+  }
+
+  if (event.organizer_id !== user.id) {
+    throw new AppError(
+      "Forbidden: You do not have permission to delete this event",
+      403,
+    );
+  }
+
+  const isConfirmed = await pool.query(
+    `
+    SELECT 1 FROM bookings WHERE event_id = $1 AND status = 'confirmed' LIMIT 1
+    `,
+    [id],
+  );
+  if (isConfirmed.rows.length > 0) {
+    throw new AppError(
+      "Cannot delete an event that has confirmed bookings",
+      400,
+    );
+  }
+
+  const result = await pool.query(
+    `
+    DELETE FROM events WHERE id = $1
+    `,
+    [id],
+  );
+  return result;
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
   updateEventInDB,
+  deleteEventFromDB,
 };

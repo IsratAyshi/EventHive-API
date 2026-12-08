@@ -210,6 +210,8 @@ Responses use `200` for successful reads, updates, and deletion; `201` for creat
 | `GET` | `/bookings` | Authenticated | List your bookings |
 | `PATCH` | `/bookings/:id/cancel` | Booking owner | Cancel a booking |
 ​
+
+
 Paths below are relative to the base URL. Examples are illustrative; IDs, timestamps, and tokens vary. PostgreSQL `NUMERIC` values such as `price` and `total_price` are returned as strings.
 ​
 

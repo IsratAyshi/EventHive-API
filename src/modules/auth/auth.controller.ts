@@ -9,7 +9,7 @@ const signUp = async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: 201,
     success: true,
-    message: "User registered successfully !",
+    message: "User registered successfully",
     data: result.rows[0],
   });
   // } catch (error: any) {

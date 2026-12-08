@@ -24,7 +24,7 @@ const getUserBookings = async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: 200,
     success: true,
-    message: "Bookings retrived successfully",
+    message: "Bookings retrieved successfully",
     data: result.rows,
   });
 };
@@ -41,7 +41,7 @@ const cancelBooking = async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: 200,
     success: true,
-    message: "Bookings cancelled successfully",
+    message: "Booking cancelled successfully",
     data: result.rows[0],
   });
 };

@@ -19,7 +19,6 @@ A REST API for discovering events and booking tickets. EventHive supports attend
 - [Environment variables](#environment-variables)
 - [API documentation](#api-documentation)
 - [Project structure](#project-structure)
-- [Assignment compliance notes](#assignment-compliance-notes)
   ​
 
 ## Features
